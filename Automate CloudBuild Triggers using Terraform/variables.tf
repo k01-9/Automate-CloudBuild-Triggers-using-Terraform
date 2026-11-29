@@ -121,3 +121,14 @@ variable "docker_build_target" {
     error_message = "docker_build_target must be a valid Dockerfile stage name."
   }
 }
+
+variable "build_disk_size_gb" {
+  description = "Optional Cloud Build worker disk size in GB; omit for the service default"
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.build_disk_size_gb == null ? true : var.build_disk_size_gb >= 1 && var.build_disk_size_gb <= 1000 && floor(var.build_disk_size_gb) == var.build_disk_size_gb
+    error_message = "build_disk_size_gb must be a whole number from 1 to 1000."
+  }
+}
