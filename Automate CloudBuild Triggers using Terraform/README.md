@@ -61,3 +61,13 @@ Terraform plan before applying the change.
 
 `build_timeout_seconds` defaults to 3600 seconds and accepts whole numbers
 from 1 to 86400.
+
+## Customize the build
+
+Set `deploy_to_gke = false` to build and push an image without running the GKE
+deployment step. The configuration still accepts the same cluster inputs, but
+the image-only build does not use the cluster or Kubernetes manifests.
+
+Use `docker_build_target` to select a named stage in a multi-stage Dockerfile.
+Set `build_disk_size_gb` to a whole number from 1 to 1000 if the build needs a
+different worker disk size.

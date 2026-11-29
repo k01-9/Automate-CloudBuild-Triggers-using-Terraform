@@ -42,3 +42,28 @@ run "custom_trigger" {
     error_message = "The plan should use the configured GKE zone and standalone image path."
   }
 }
+
+run "image_only_build" {
+  command = plan
+
+  variables {
+    deploy_to_gke       = false
+    docker_build_target = "production"
+    build_disk_size_gb  = 150
+  }
+
+  assert {
+    condition     = length(google_cloudbuild_trigger.github_trigger.build[0].step) == 2 && google_cloudbuild_trigger.github_trigger.build[0].step[1].args[0] == "push"
+    error_message = "Image-only builds should publish the image without a deployment step."
+  }
+
+  assert {
+    condition     = contains(google_cloudbuild_trigger.github_trigger.build[0].step[0].args, "--target") && contains(google_cloudbuild_trigger.github_trigger.build[0].step[0].args, "production")
+    error_message = "The Docker build should select the requested stage."
+  }
+
+  assert {
+    condition     = google_cloudbuild_trigger.github_trigger.build[0].options[0].disk_size_gb == 150
+    error_message = "The planned build should use the requested worker disk size."
+  }
+}
