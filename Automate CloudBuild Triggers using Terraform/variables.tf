@@ -110,3 +110,14 @@ variable "deploy_to_gke" {
   type        = bool
   default     = true
 }
+
+variable "docker_build_target" {
+  description = "Optional named stage to build from a multi-stage Dockerfile"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.docker_build_target == null ? true : can(regex("^[a-zA-Z0-9][a-zA-Z0-9_.-]*$", var.docker_build_target))
+    error_message = "docker_build_target must be a valid Dockerfile stage name."
+  }
+}

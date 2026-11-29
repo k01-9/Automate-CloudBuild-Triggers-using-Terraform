@@ -23,7 +23,11 @@ resource "google_cloudbuild_trigger" "github_trigger" {
 
     step {
       name = "gcr.io/cloud-builders/docker"
-      args = ["build", "-f", var.dockerfile_path, "-t", local.image, var.build_context]
+      args = concat(
+        ["build", "-f", var.dockerfile_path, "-t", local.image],
+        var.docker_build_target == null ? [] : ["--target", var.docker_build_target],
+        [var.build_context],
+      )
     }
 
     step {
