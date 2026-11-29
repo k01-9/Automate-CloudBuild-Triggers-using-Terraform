@@ -104,3 +104,9 @@ variable "build_timeout_seconds" {
     error_message = "build_timeout_seconds must be a whole number from 1 to 86400."
   }
 }
+
+variable "deploy_to_gke" {
+  description = "Deploy to GKE after publishing the image; disable for image-only builds"
+  type        = bool
+  default     = true
+}

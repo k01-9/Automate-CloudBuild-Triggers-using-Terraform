@@ -31,15 +31,18 @@ resource "google_cloudbuild_trigger" "github_trigger" {
       args = ["push", local.image]
     }
 
-    step {
-      name = "gcr.io/cloud-builders/gke-deploy"
-      args = [
-        "run",
-        "--filename", var.k8s_manifests_directory,
-        "--image", local.image,
-        "--cluster", var.gke_cluster_name,
-        "--location", coalesce(var.gke_cluster_location, var.region),
-      ]
+    dynamic "step" {
+      for_each = var.deploy_to_gke ? [1] : []
+      content {
+        name = "gcr.io/cloud-builders/gke-deploy"
+        args = [
+          "run",
+          "--filename", var.k8s_manifests_directory,
+          "--image", local.image,
+          "--cluster", var.gke_cluster_name,
+          "--location", coalesce(var.gke_cluster_location, var.region),
+        ]
+      }
     }
   }
 }
