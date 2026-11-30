@@ -32,6 +32,7 @@ resource "google_cloudbuild_trigger" "github_trigger" {
 
     step {
       name = "gcr.io/cloud-builders/docker"
+      id   = "build-image"
       args = concat(
         ["build", "-f", var.dockerfile_path, "-t", local.image],
         var.docker_build_target == null ? [] : ["--target", var.docker_build_target],
@@ -41,6 +42,7 @@ resource "google_cloudbuild_trigger" "github_trigger" {
 
     step {
       name = "gcr.io/cloud-builders/docker"
+      id   = "push-image"
       args = ["push", local.image]
     }
 
@@ -48,6 +50,7 @@ resource "google_cloudbuild_trigger" "github_trigger" {
       for_each = var.deploy_to_gke ? [1] : []
       content {
         name = "gcr.io/cloud-builders/gke-deploy"
+        id   = "deploy-to-gke"
         args = [
           "run",
           "--filename", var.k8s_manifests_directory,
