@@ -143,3 +143,9 @@ variable "build_queue_ttl_seconds" {
     error_message = "build_queue_ttl_seconds must be a positive whole number."
   }
 }
+
+variable "cloud_build_repository_project_id" {
+  description = "Optional project ID for the legacy source repository; omit to use the trigger's project"
+  type        = string
+  default     = null
+}
