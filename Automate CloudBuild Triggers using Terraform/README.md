@@ -71,3 +71,10 @@ the image-only build does not use the cluster or Kubernetes manifests.
 Use `docker_build_target` to select a named stage in a multi-stage Dockerfile.
 Set `build_disk_size_gb` to a whole number from 1 to 1000 if the build needs a
 different worker disk size.
+
+Set `build_queue_ttl_seconds` to limit how long a build waits for a worker.
+This is separate from `build_timeout_seconds`, which limits execution time.
+
+If the legacy source repository belongs to another Google Cloud project, set
+`cloud_build_repository_project_id` to that project and ensure the trigger
+has access to the source repository.

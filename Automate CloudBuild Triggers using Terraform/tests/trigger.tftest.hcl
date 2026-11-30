@@ -67,3 +67,37 @@ run "image_only_build" {
     error_message = "The planned build should use the requested worker disk size."
   }
 }
+
+run "queue_and_source_configuration" {
+  command = plan
+
+  variables {
+    build_queue_ttl_seconds           = 600
+    cloud_build_repository_project_id = "example-source-project"
+  }
+
+  assert {
+    condition     = google_cloudbuild_trigger.github_trigger.build[0].queue_ttl == "600s"
+    error_message = "The build should expire after ten minutes in the queue."
+  }
+
+  assert {
+    condition     = google_cloudbuild_trigger.github_trigger.trigger_template[0].project_id == "example-source-project"
+    error_message = "The repository project should be set independently of the trigger project."
+  }
+
+  assert {
+    condition     = [for step in google_cloudbuild_trigger.github_trigger.build[0].step : step.id] == ["build-image", "push-image", "deploy-to-gke"]
+    error_message = "Build stages should be named and ordered from build through deployment."
+  }
+}
+
+run "reject_fractional_queue_timeout" {
+  command = plan
+
+  variables {
+    build_queue_ttl_seconds = 12.5
+  }
+
+  expect_failures = [var.build_queue_ttl_seconds]
+}
