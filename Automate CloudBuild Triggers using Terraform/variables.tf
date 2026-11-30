@@ -132,3 +132,14 @@ variable "build_disk_size_gb" {
     error_message = "build_disk_size_gb must be a whole number from 1 to 1000."
   }
 }
+
+variable "build_queue_ttl_seconds" {
+  description = "Maximum time in seconds a build may wait in the queue; omit for the Cloud Build default"
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.build_queue_ttl_seconds == null ? true : var.build_queue_ttl_seconds > 0 && floor(var.build_queue_ttl_seconds) == var.build_queue_ttl_seconds
+    error_message = "build_queue_ttl_seconds must be a positive whole number."
+  }
+}

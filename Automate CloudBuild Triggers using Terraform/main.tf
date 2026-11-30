@@ -19,7 +19,8 @@ resource "google_cloudbuild_trigger" "github_trigger" {
   }
 
   build {
-    timeout = "${var.build_timeout_seconds}s"
+    timeout   = "${var.build_timeout_seconds}s"
+    queue_ttl = var.build_queue_ttl_seconds == null ? null : "${var.build_queue_ttl_seconds}s"
 
     dynamic "options" {
       for_each = var.build_disk_size_gb == null ? [] : [var.build_disk_size_gb]
