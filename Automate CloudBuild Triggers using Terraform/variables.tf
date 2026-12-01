@@ -171,3 +171,9 @@ variable "build_logging" {
     error_message = "build_logging must be LEGACY, GCS_ONLY, CLOUD_LOGGING_ONLY, or NONE."
   }
 }
+
+variable "build_tags" {
+  description = "Tags attached to each triggered build for filtering build history"
+  type        = list(string)
+  default     = []
+}
