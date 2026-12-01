@@ -149,3 +149,14 @@ variable "cloud_build_repository_project_id" {
   type        = string
   default     = null
 }
+
+variable "build_machine_type" {
+  description = "Optional Cloud Build worker machine type"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.build_machine_type == null ? true : contains(["E2_STANDARD_2", "E2_HIGHCPU_8", "E2_HIGHCPU_32"], var.build_machine_type)
+    error_message = "build_machine_type must be E2_STANDARD_2, E2_HIGHCPU_8, or E2_HIGHCPU_32."
+  }
+}
