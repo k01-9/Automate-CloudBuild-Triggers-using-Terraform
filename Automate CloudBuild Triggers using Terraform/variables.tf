@@ -160,3 +160,14 @@ variable "build_machine_type" {
     error_message = "build_machine_type must be E2_STANDARD_2, E2_HIGHCPU_8, or E2_HIGHCPU_32."
   }
 }
+
+variable "build_logging" {
+  description = "Optional log destination mode for triggered builds"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.build_logging == null ? true : contains(["LEGACY", "GCS_ONLY", "CLOUD_LOGGING_ONLY", "NONE"], var.build_logging)
+    error_message = "build_logging must be LEGACY, GCS_ONLY, CLOUD_LOGGING_ONLY, or NONE."
+  }
+}

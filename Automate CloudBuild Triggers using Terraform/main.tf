@@ -24,10 +24,11 @@ resource "google_cloudbuild_trigger" "github_trigger" {
     queue_ttl = var.build_queue_ttl_seconds == null ? null : "${var.build_queue_ttl_seconds}s"
 
     dynamic "options" {
-      for_each = var.build_disk_size_gb == null && var.build_machine_type == null ? [] : [1]
+      for_each = anytrue([var.build_disk_size_gb != null, var.build_machine_type != null, var.build_logging != null]) ? [1] : []
       content {
         disk_size_gb = var.build_disk_size_gb
         machine_type = var.build_machine_type
+        logging      = var.build_logging
       }
     }
 
