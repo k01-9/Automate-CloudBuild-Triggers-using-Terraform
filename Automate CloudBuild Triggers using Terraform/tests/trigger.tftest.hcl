@@ -101,3 +101,36 @@ run "reject_fractional_queue_timeout" {
 
   expect_failures = [var.build_queue_ttl_seconds]
 }
+
+run "worker_and_logging_options" {
+  command = plan
+
+  variables {
+    build_machine_type = "E2_HIGHCPU_8"
+    build_logging      = "CLOUD_LOGGING_ONLY"
+    build_tags         = ["staging", "release"]
+  }
+
+  assert {
+    condition = (
+      google_cloudbuild_trigger.github_trigger.build[0].options[0].machine_type == "E2_HIGHCPU_8" &&
+      google_cloudbuild_trigger.github_trigger.build[0].options[0].logging == "CLOUD_LOGGING_ONLY"
+    )
+    error_message = "Worker and logging options should work together without a disk size override."
+  }
+
+  assert {
+    condition     = toset(google_cloudbuild_trigger.github_trigger.build[0].tags) == toset(["staging", "release"])
+    error_message = "Both requested tags should appear on the build."
+  }
+}
+
+run "reject_invalid_logging_mode" {
+  command = plan
+
+  variables {
+    build_logging = "STDOUT"
+  }
+
+  expect_failures = [var.build_logging]
+}

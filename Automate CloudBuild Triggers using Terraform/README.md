@@ -78,3 +78,12 @@ This is separate from `build_timeout_seconds`, which limits execution time.
 If the legacy source repository belongs to another Google Cloud project, set
 `cloud_build_repository_project_id` to that project and ensure the trigger
 has access to the source repository.
+
+Choose `build_machine_type` to size the build worker and `build_logging`
+to direct its logs. For example, `E2_HIGHCPU_8` selects an eight-vCPU worker,
+and `CLOUD_LOGGING_ONLY` sends logs to Cloud Logging. When using
+Cloud Logging, the build service account needs permission to write logs.
+
+Use `build_tags`, such as `["staging", "release"]`, to filter build history.
+Omitting these settings lets Cloud Build choose its default worker and logging
+configuration and leaves builds untagged.
