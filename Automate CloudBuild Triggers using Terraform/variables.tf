@@ -185,3 +185,14 @@ variable "trigger_description" {
   type        = string
   default     = null
 }
+
+variable "build_logs_bucket" {
+  description = "Optional Cloud Storage bucket URL for build logs when the selected logging mode writes to Cloud Storage"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.build_logs_bucket == null ? true : can(regex("^gs://[a-z0-9][a-z0-9._-]+[a-z0-9]$", var.build_logs_bucket))
+    error_message = "build_logs_bucket must be a bucket URL such as gs://my-build-logs."
+  }
+}
