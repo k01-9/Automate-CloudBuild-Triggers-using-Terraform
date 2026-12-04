@@ -47,6 +47,7 @@ run "image_only_build" {
   command = plan
 
   variables {
+    gke_cluster_name    = null
     deploy_to_gke       = false
     docker_build_target = "production"
     build_disk_size_gb  = 150
@@ -133,4 +134,34 @@ run "reject_invalid_logging_mode" {
   }
 
   expect_failures = [var.build_logging]
+}
+
+run "require_cluster_for_deployment" {
+  command = plan
+
+  variables {
+    gke_cluster_name = null
+  }
+
+  expect_failures = [google_cloudbuild_trigger.github_trigger]
+}
+
+run "custom_trigger_metadata_and_log_bucket" {
+  command = plan
+
+  variables {
+    trigger_description = "Build the staging image"
+    build_logs_bucket   = "gs://example-build-logs"
+    build_logging       = "GCS_ONLY"
+  }
+
+  assert {
+    condition     = google_cloudbuild_trigger.github_trigger.description == "Build the staging image"
+    error_message = "The trigger should carry the configured description."
+  }
+
+  assert {
+    condition     = google_cloudbuild_trigger.github_trigger.build[0].logs_bucket == "gs://example-build-logs"
+    error_message = "Build logs should use the configured Cloud Storage bucket."
+  }
 }

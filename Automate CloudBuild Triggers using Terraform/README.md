@@ -65,8 +65,8 @@ from 1 to 86400.
 ## Customize the build
 
 Set `deploy_to_gke = false` to build and push an image without running the GKE
-deployment step. The configuration still accepts the same cluster inputs, but
-the image-only build does not use the cluster or Kubernetes manifests.
+deployment step. For image-only builds, omit the cluster inputs and Kubernetes manifests. If
+you are overriding the sample variables, set `gke_cluster_name = null`.
 
 Use `docker_build_target` to select a named stage in a multi-stage Dockerfile.
 Set `build_disk_size_gb` to a whole number from 1 to 1000 if the build needs a
@@ -87,3 +87,8 @@ Cloud Logging, the build service account needs permission to write logs.
 Use `build_tags`, such as `["staging", "release"]`, to filter build history.
 Omitting these settings lets Cloud Build choose its default worker and logging
 configuration and leaves builds untagged.
+
+Set `trigger_description` to identify the trigger's purpose in the Cloud Build
+console. To send logs to a dedicated bucket, set `build_logs_bucket` to a
+`gs://` bucket URL and use a Cloud Storage logging mode such as `GCS_ONLY`.
+The build service account needs permission to write to that bucket.
