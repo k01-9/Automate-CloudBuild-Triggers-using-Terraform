@@ -14,7 +14,9 @@ variable "region" {
 }
 
 variable "gke_cluster_name" {
-  description = "Name of your existing GKE cluster"
+  description = "Name of the existing GKE cluster, required when deployment is enabled"
+  type        = string
+  default     = null
 }
 
 variable "github_repo_url" {

@@ -10,6 +10,13 @@ resource "google_cloudbuild_trigger" "github_trigger" {
   project  = var.project_id
   disabled = var.trigger_disabled
 
+  lifecycle {
+    precondition {
+      condition     = !var.deploy_to_gke || try(trimspace(var.gke_cluster_name) != "", false)
+      error_message = "Set gke_cluster_name when deploy_to_gke is enabled."
+    }
+  }
+
   included_files = var.included_files
   ignored_files  = var.ignored_files
 
@@ -58,7 +65,7 @@ resource "google_cloudbuild_trigger" "github_trigger" {
           "run",
           "--filename", var.k8s_manifests_directory,
           "--image", local.image,
-          "--cluster", var.gke_cluster_name,
+          "--cluster", try(trimspace(var.gke_cluster_name), ""),
           "--location", coalesce(var.gke_cluster_location, var.region),
         ]
       }
