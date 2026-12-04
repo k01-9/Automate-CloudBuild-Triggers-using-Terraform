@@ -179,3 +179,9 @@ variable "build_tags" {
   type        = list(string)
   default     = []
 }
+
+variable "trigger_description" {
+  description = "Optional description shown with the trigger in Cloud Build"
+  type        = string
+  default     = null
+}

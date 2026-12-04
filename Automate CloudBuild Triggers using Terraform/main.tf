@@ -6,9 +6,10 @@ locals {
 }
 
 resource "google_cloudbuild_trigger" "github_trigger" {
-  name     = var.cloud_build_trigger_name
-  project  = var.project_id
-  disabled = var.trigger_disabled
+  name        = var.cloud_build_trigger_name
+  project     = var.project_id
+  disabled    = var.trigger_disabled
+  description = var.trigger_description
 
   lifecycle {
     precondition {
