@@ -13,6 +13,11 @@ resource "google_cloudbuild_trigger" "github_trigger" {
 
   lifecycle {
     precondition {
+      condition     = var.build_logs_bucket == null || !contains(["CLOUD_LOGGING_ONLY", "NONE"], coalesce(var.build_logging, "LEGACY"))
+      error_message = "A build_logs_bucket requires a logging mode that writes to Cloud Storage."
+    }
+
+    precondition {
       condition     = !var.deploy_to_gke || try(trimspace(var.gke_cluster_name) != "", false)
       error_message = "Set gke_cluster_name when deploy_to_gke is enabled."
     }
