@@ -92,3 +92,10 @@ Set `trigger_description` to identify the trigger's purpose in the Cloud Build
 console. To send logs to a dedicated bucket, set `build_logs_bucket` to a
 `gs://` bucket URL and use a Cloud Storage logging mode such as `GCS_ONLY`.
 The build service account needs permission to write to that bucket.
+
+Set `require_build_approval = true` to queue matching builds for manual
+approval in Cloud Build. This gates every step, including the image build
+and any GKE deployment. An approver needs the Cloud Build Approver role.
+
+If you set a log bucket, choose a mode that writes to Cloud Storage, such as
+`GCS_ONLY`. Cloud Logging-only and disabled logging modes cannot use a bucket.

@@ -165,3 +165,37 @@ run "custom_trigger_metadata_and_log_bucket" {
     error_message = "Build logs should use the configured Cloud Storage bucket."
   }
 }
+
+run "manual_approval_enabled" {
+  command = plan
+
+  variables {
+    require_build_approval = true
+  }
+
+  assert {
+    condition     = google_cloudbuild_trigger.github_trigger.approval_config[0].approval_required
+    error_message = "The trigger should require approval before running."
+  }
+}
+
+run "reject_incompatible_log_bucket" {
+  command = plan
+
+  variables {
+    build_logs_bucket = "gs://example-build-logs"
+    build_logging     = "CLOUD_LOGGING_ONLY"
+  }
+
+  expect_failures = [google_cloudbuild_trigger.github_trigger]
+}
+
+run "reject_blank_branch_pattern" {
+  command = plan
+
+  variables {
+    branch_pattern = " "
+  }
+
+  expect_failures = [var.branch_pattern]
+}
