@@ -196,3 +196,9 @@ variable "build_logs_bucket" {
     error_message = "build_logs_bucket must be a bucket URL such as gs://my-build-logs."
   }
 }
+
+variable "require_build_approval" {
+  description = "Queue triggered builds for manual approval before running any build steps"
+  type        = bool
+  default     = false
+}

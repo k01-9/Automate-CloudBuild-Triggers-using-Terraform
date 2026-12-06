@@ -18,6 +18,13 @@ resource "google_cloudbuild_trigger" "github_trigger" {
     }
   }
 
+  dynamic "approval_config" {
+    for_each = var.require_build_approval ? [1] : []
+    content {
+      approval_required = true
+    }
+  }
+
   included_files = var.included_files
   ignored_files  = var.ignored_files
 
