@@ -56,8 +56,8 @@ variable "branch_pattern" {
   default     = "^main$"
 
   validation {
-    condition     = can(regexall(var.branch_pattern, ""))
-    error_message = "branch_pattern must be a valid regular expression."
+    condition     = try(trimspace(var.branch_pattern) != "" && can(regexall(var.branch_pattern, "")), false)
+    error_message = "branch_pattern must be a nonblank valid regular expression."
   }
 }
 
