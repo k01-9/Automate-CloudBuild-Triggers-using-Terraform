@@ -199,3 +199,36 @@ run "reject_blank_branch_pattern" {
 
   expect_failures = [var.branch_pattern]
 }
+
+run "custom_identity_and_docker_args" {
+  command = plan
+
+  variables {
+    build_service_account = "projects/example-project/serviceAccounts/build@example-project.iam.gserviceaccount.com"
+    build_logging         = "CLOUD_LOGGING_ONLY"
+    docker_build_args     = { APP_LABEL = "example $APP" }
+  }
+
+  assert {
+    condition     = google_cloudbuild_trigger.github_trigger.service_account == var.build_service_account
+    error_message = "The trigger should use the requested build service account."
+  }
+
+  assert {
+    condition = (
+      contains(google_cloudbuild_trigger.github_trigger.build[0].step[0].args, "--build-arg") &&
+      contains(google_cloudbuild_trigger.github_trigger.build[0].step[0].args, "APP_LABEL=example $$APP")
+    )
+    error_message = "Docker build arguments should preserve literal dollars through Cloud Build substitution."
+  }
+}
+
+run "reject_default_log_storage_with_custom_identity" {
+  command = plan
+
+  variables {
+    build_service_account = "projects/example-project/serviceAccounts/build@example-project.iam.gserviceaccount.com"
+  }
+
+  expect_failures = [google_cloudbuild_trigger.github_trigger]
+}

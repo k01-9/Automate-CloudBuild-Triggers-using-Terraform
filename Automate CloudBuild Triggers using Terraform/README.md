@@ -99,3 +99,13 @@ and any GKE deployment. An approver needs the Cloud Build Approver role.
 
 If you set a log bucket, choose a mode that writes to Cloud Storage, such as
 `GCS_ONLY`. Cloud Logging-only and disabled logging modes cannot use a bucket.
+
+Set `build_service_account` to an existing service account resource name in
+the form `projects/PROJECT_ID/serviceAccounts/ACCOUNT_EMAIL`. The Terraform
+runner needs permission to act as that account. The account needs the permissions
+used by the build steps and the selected logging destination. Use
+`CLOUD_LOGGING_ONLY`, `NONE`, or a user-owned log bucket.
+
+Use `docker_build_args` for non-secret Dockerfile `ARG` values, such as
+`{ APP_MODE = "production" }`. Cloud Build configuration and Terraform state
+can expose these values.
