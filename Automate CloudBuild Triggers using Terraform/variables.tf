@@ -202,3 +202,14 @@ variable "require_build_approval" {
   type        = bool
   default     = false
 }
+
+variable "build_service_account" {
+  description = "Optional fully qualified resource name of an existing service account for triggered builds"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.build_service_account == null ? true : can(regex("^projects/[^/[:space:]]+/serviceAccounts/[^/@[:space:]]+@[^/@[:space:]]+\\.gserviceaccount\\.com$", var.build_service_account))
+    error_message = "Use projects/PROJECT_ID/serviceAccounts/ACCOUNT_EMAIL for build_service_account."
+  }
+}
