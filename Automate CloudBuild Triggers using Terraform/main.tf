@@ -14,6 +14,15 @@ resource "google_cloudbuild_trigger" "github_trigger" {
 
   lifecycle {
     precondition {
+      condition = (
+        var.build_service_account == null ||
+        contains(["CLOUD_LOGGING_ONLY", "NONE"], coalesce(var.build_logging, "LEGACY")) ||
+        var.build_logs_bucket != null
+      )
+      error_message = "A custom build service account requires CLOUD_LOGGING_ONLY, NONE, or a user-owned build_logs_bucket."
+    }
+
+    precondition {
       condition     = var.build_logs_bucket == null || !contains(["CLOUD_LOGGING_ONLY", "NONE"], coalesce(var.build_logging, "LEGACY"))
       error_message = "A build_logs_bucket requires a logging mode that writes to Cloud Storage."
     }
