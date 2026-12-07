@@ -213,3 +213,18 @@ variable "build_service_account" {
     error_message = "Use projects/PROJECT_ID/serviceAccounts/ACCOUNT_EMAIL for build_service_account."
   }
 }
+
+variable "docker_build_args" {
+  description = "Non-secret Docker build arguments passed to matching ARG instructions"
+  type        = map(string)
+  default     = {}
+  nullable    = false
+
+  validation {
+    condition = alltrue([
+      for key, value in var.docker_build_args :
+      can(regex("^[A-Za-z_][A-Za-z0-9_]*$", key)) && value != null
+    ])
+    error_message = "Docker build arguments must use identifier names and non-null string values."
+  }
+}
