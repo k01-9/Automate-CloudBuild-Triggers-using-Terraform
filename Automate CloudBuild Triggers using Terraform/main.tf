@@ -71,6 +71,7 @@ resource "google_cloudbuild_trigger" "github_trigger" {
         ["build", "-f", var.dockerfile_path, "-t", local.image],
         var.docker_pull_base_images ? ["--pull"] : [],
         var.docker_no_cache ? ["--no-cache"] : [],
+        var.docker_build_platform == null ? [] : ["--platform", var.docker_build_platform],
         var.docker_build_target == null ? [] : ["--target", var.docker_build_target],
         flatten([for key, value in var.docker_build_args : ["--build-arg", "${key}=${replace(value, "$", "$$")}"]]),
         [var.build_context],

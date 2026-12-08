@@ -242,3 +242,14 @@ variable "docker_no_cache" {
   default     = false
   nullable    = false
 }
+
+variable "docker_build_platform" {
+  description = "Optional target platform for a single Docker image, such as linux/amd64 or linux/arm64"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.docker_build_platform == null ? true : can(regex("^[a-z0-9]+/[a-z0-9_]+(/[a-z0-9]+)?$", var.docker_build_platform))
+    error_message = "Use an os/architecture or os/architecture/variant value for docker_build_platform."
+  }
+}
