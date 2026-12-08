@@ -68,13 +68,13 @@ resource "google_cloudbuild_trigger" "github_trigger" {
       name = "gcr.io/cloud-builders/docker"
       id   = "build-image"
       args = concat(
-        ["build", "-f", var.dockerfile_path, "-t", local.image],
+        ["build", "-f", replace(var.dockerfile_path, "$", "$$"), "-t", local.image],
         var.docker_pull_base_images ? ["--pull"] : [],
         var.docker_no_cache ? ["--no-cache"] : [],
         var.docker_build_platform == null ? [] : ["--platform", var.docker_build_platform],
         var.docker_build_target == null ? [] : ["--target", var.docker_build_target],
         flatten([for key, value in var.docker_build_args : ["--build-arg", "${key}=${replace(value, "$", "$$")}"]]),
-        [var.build_context],
+        [replace(var.build_context, "$", "$$")],
       )
     }
 
@@ -91,7 +91,7 @@ resource "google_cloudbuild_trigger" "github_trigger" {
         id   = "deploy-to-gke"
         args = [
           "run",
-          "--filename", var.k8s_manifests_directory,
+          "--filename", replace(var.k8s_manifests_directory, "$", "$$"),
           "--image", local.image,
           "--cluster", try(trimspace(var.gke_cluster_name), ""),
           "--location", coalesce(var.gke_cluster_location, var.region),
