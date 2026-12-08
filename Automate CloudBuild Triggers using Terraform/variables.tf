@@ -228,3 +228,17 @@ variable "docker_build_args" {
     error_message = "Docker build arguments must use identifier names and non-null string values."
   }
 }
+
+variable "docker_pull_base_images" {
+  description = "Always check for newer versions of base images during Docker builds"
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
+variable "docker_no_cache" {
+  description = "Build without reusing cached Docker layers"
+  type        = bool
+  default     = false
+  nullable    = false
+}
