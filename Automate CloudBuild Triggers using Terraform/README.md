@@ -109,3 +109,9 @@ used by the build steps and the selected logging destination. Use
 Use `docker_build_args` for non-secret Dockerfile `ARG` values, such as
 `{ APP_MODE = "production" }`. Cloud Build configuration and Terraform state
 can expose these values.
+
+Set `docker_pull_base_images = true` to check for newer base images or
+`docker_no_cache = true` to rebuild without cached layers. These switches
+can be used independently. Use `docker_build_platform` to select a single
+target platform such as `linux/arm64`. The worker must support that platform
+natively or through configured emulation.

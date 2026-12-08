@@ -232,3 +232,40 @@ run "reject_default_log_storage_with_custom_identity" {
 
   expect_failures = [google_cloudbuild_trigger.github_trigger]
 }
+
+run "docker_build_controls_and_literal_paths" {
+  command = plan
+
+  variables {
+    docker_pull_base_images = true
+    docker_no_cache         = true
+    docker_build_platform   = "linux/arm64"
+    dockerfile_path         = "app$src/Dockerfile"
+    build_context           = "app$src"
+    k8s_manifests_directory = "deploy$prod"
+  }
+
+  assert {
+    condition = google_cloudbuild_trigger.github_trigger.build[0].step[0].args == tolist([
+      "build", "-f", "app$$src/Dockerfile", "-t",
+      "gcr.io/example-project/example-app:$BUILD_ID",
+      "--pull", "--no-cache", "--platform", "linux/arm64", "app$$src",
+    ])
+    error_message = "The Docker arguments should include opted-in flags and preserve literal paths."
+  }
+
+  assert {
+    condition     = contains(google_cloudbuild_trigger.github_trigger.build[0].step[2].args, "deploy$$prod")
+    error_message = "The manifest path should preserve the literal dollar sign."
+  }
+}
+
+run "reject_multiple_docker_platforms" {
+  command = plan
+
+  variables {
+    docker_build_platform = "linux/amd64,linux/arm64"
+  }
+
+  expect_failures = [var.docker_build_platform]
+}
