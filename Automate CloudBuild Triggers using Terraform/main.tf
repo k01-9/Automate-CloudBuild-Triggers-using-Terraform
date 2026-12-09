@@ -42,6 +42,7 @@ resource "google_cloudbuild_trigger" "github_trigger" {
 
   included_files = var.included_files
   ignored_files  = var.ignored_files
+  tags           = var.trigger_tags
 
   trigger_template {
     project_id  = var.cloud_build_repository_project_id

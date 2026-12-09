@@ -253,3 +253,10 @@ variable "docker_build_platform" {
     error_message = "Use an os/architecture or os/architecture/variant value for docker_build_platform."
   }
 }
+
+variable "trigger_tags" {
+  description = "Tags attached to the trigger itself for organizing Cloud Build triggers"
+  type        = list(string)
+  default     = []
+  nullable    = false
+}
