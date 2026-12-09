@@ -57,11 +57,12 @@ resource "google_cloudbuild_trigger" "github_trigger" {
     tags        = var.build_tags
 
     dynamic "options" {
-      for_each = anytrue([var.build_disk_size_gb != null, var.build_machine_type != null, var.build_logging != null]) ? [1] : []
+      for_each = anytrue([var.build_disk_size_gb != null, var.build_machine_type != null, var.build_logging != null, var.build_log_streaming != null]) ? [1] : []
       content {
-        disk_size_gb = var.build_disk_size_gb
-        machine_type = var.build_machine_type
-        logging      = var.build_logging
+        disk_size_gb         = var.build_disk_size_gb
+        machine_type         = var.build_machine_type
+        logging              = var.build_logging
+        log_streaming_option = var.build_log_streaming
       }
     }
 

@@ -260,3 +260,14 @@ variable "trigger_tags" {
   default     = []
   nullable    = false
 }
+
+variable "build_log_streaming" {
+  description = "Optional streaming behavior for build logs written to Cloud Storage"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.build_log_streaming == null ? true : contains(["STREAM_DEFAULT", "STREAM_ON", "STREAM_OFF"], var.build_log_streaming)
+    error_message = "build_log_streaming must be STREAM_DEFAULT, STREAM_ON, or STREAM_OFF."
+  }
+}
