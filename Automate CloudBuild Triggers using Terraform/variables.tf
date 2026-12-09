@@ -271,3 +271,10 @@ variable "build_log_streaming" {
     error_message = "build_log_streaming must be STREAM_DEFAULT, STREAM_ON, or STREAM_OFF."
   }
 }
+
+variable "record_source_sha256" {
+  description = "Request SHA-256 hashes in Cloud Build source provenance"
+  type        = bool
+  default     = false
+  nullable    = false
+}
