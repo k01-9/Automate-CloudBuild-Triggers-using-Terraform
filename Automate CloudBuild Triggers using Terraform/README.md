@@ -115,3 +115,8 @@ Set `docker_pull_base_images = true` to check for newer base images or
 can be used independently. Use `docker_build_platform` to select a single
 target platform such as `linux/arm64`. The worker must support that platform
 natively or through configured emulation.
+
+Use `trigger_tags` to organize the trigger itself and `build_tags` to label
+the builds it starts. For builds that write logs to Cloud Storage, set
+`build_log_streaming` to `STREAM_ON` or `STREAM_OFF` to control streaming.
+Set `record_source_sha256 = true` to request SHA-256 source provenance.

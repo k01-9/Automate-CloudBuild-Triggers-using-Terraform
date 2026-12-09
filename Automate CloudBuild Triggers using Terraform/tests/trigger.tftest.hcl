@@ -269,3 +269,32 @@ run "reject_multiple_docker_platforms" {
 
   expect_failures = [var.docker_build_platform]
 }
+
+run "trigger_tags_streaming_and_provenance" {
+  command = plan
+
+  variables {
+    trigger_tags         = ["payments"]
+    build_tags           = ["release"]
+    build_logs_bucket    = "gs://example-build-logs"
+    build_logging        = "GCS_ONLY"
+    build_log_streaming  = "STREAM_ON"
+    record_source_sha256 = true
+  }
+
+  assert {
+    condition = (
+      toset(google_cloudbuild_trigger.github_trigger.tags) == toset(["payments"]) &&
+      toset(google_cloudbuild_trigger.github_trigger.build[0].tags) == toset(["release"])
+    )
+    error_message = "Trigger tags and build tags should be configured independently."
+  }
+
+  assert {
+    condition = (
+      google_cloudbuild_trigger.github_trigger.build[0].options[0].log_streaming_option == "STREAM_ON" &&
+      toset(google_cloudbuild_trigger.github_trigger.build[0].options[0].source_provenance_hash) == toset(["SHA256"])
+    )
+    error_message = "The build should request log streaming and SHA-256 source provenance."
+  }
+}
