@@ -30,13 +30,24 @@ variable "cloud_build_trigger_name" {
 
 variable "dockerfile_path" {
   description = "Path to the Dockerfile in the GitHub repository"
+  type        = string
   default     = "Dockerfile"
+
+  validation {
+    condition     = try(trimspace(var.dockerfile_path) != "", false)
+    error_message = "Dockerfile path must be a nonblank string."
+  }
 }
 
 variable "build_context" {
   description = "Docker build context relative to the checked-out repository"
   type        = string
   default     = "."
+
+  validation {
+    condition     = try(trimspace(var.build_context) != "", false)
+    error_message = "Docker build context must be a nonblank string."
+  }
 }
 
 variable "k8s_manifests_directory" {
