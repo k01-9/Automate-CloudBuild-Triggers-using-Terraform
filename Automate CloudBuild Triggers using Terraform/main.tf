@@ -14,6 +14,13 @@ resource "google_cloudbuild_trigger" "github_trigger" {
 
   lifecycle {
     precondition {
+      condition = alltrue([
+        for seconds in values(var.step_timeout_seconds) : seconds <= var.build_timeout_seconds
+      ])
+      error_message = "Each step timeout must be no greater than build_timeout_seconds."
+    }
+
+    precondition {
       condition = (
         var.build_service_account == null ||
         contains(["CLOUD_LOGGING_ONLY", "NONE"], coalesce(var.build_logging, "LEGACY")) ||
@@ -68,8 +75,9 @@ resource "google_cloudbuild_trigger" "github_trigger" {
     }
 
     step {
-      name = "gcr.io/cloud-builders/docker"
-      id   = "build-image"
+      name    = "gcr.io/cloud-builders/docker"
+      id      = "build-image"
+      timeout = contains(keys(var.step_timeout_seconds), "build-image") ? format("%ds", var.step_timeout_seconds["build-image"]) : null
       args = concat(
         ["build", "-f", replace(var.dockerfile_path, "$", "$$"), "-t", local.image],
         var.docker_pull_base_images ? ["--pull"] : [],
@@ -82,9 +90,10 @@ resource "google_cloudbuild_trigger" "github_trigger" {
     }
 
     step {
-      name = "gcr.io/cloud-builders/docker"
-      id   = "push-image"
-      args = ["push", local.image]
+      name    = "gcr.io/cloud-builders/docker"
+      id      = "push-image"
+      timeout = contains(keys(var.step_timeout_seconds), "push-image") ? format("%ds", var.step_timeout_seconds["push-image"]) : null
+      args    = ["push", local.image]
     }
 
     dynamic "step" {
