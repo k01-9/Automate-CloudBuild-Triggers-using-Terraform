@@ -14,6 +14,11 @@ resource "google_cloudbuild_trigger" "github_trigger" {
 
   lifecycle {
     precondition {
+      condition     = var.deploy_to_gke || !contains(keys(var.step_timeout_seconds), "deploy-to-gke")
+      error_message = "The deploy-to-gke step timeout requires deploy_to_gke to be enabled."
+    }
+
+    precondition {
       condition = alltrue([
         for seconds in values(var.step_timeout_seconds) : seconds <= var.build_timeout_seconds
       ])
@@ -99,8 +104,9 @@ resource "google_cloudbuild_trigger" "github_trigger" {
     dynamic "step" {
       for_each = var.deploy_to_gke ? [1] : []
       content {
-        name = "gcr.io/cloud-builders/gke-deploy"
-        id   = "deploy-to-gke"
+        name    = "gcr.io/cloud-builders/gke-deploy"
+        id      = "deploy-to-gke"
+        timeout = contains(keys(var.step_timeout_seconds), "deploy-to-gke") ? format("%ds", var.step_timeout_seconds["deploy-to-gke"]) : null
         args = [
           "run",
           "--filename", replace(var.k8s_manifests_directory, "$", "$$"),

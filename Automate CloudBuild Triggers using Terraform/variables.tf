@@ -280,7 +280,7 @@ variable "record_source_sha256" {
 }
 
 variable "step_timeout_seconds" {
-  description = "Optional step timeouts keyed by build-image or push-image"
+  description = "Optional step timeouts keyed by build-image, push-image, or deploy-to-gke"
   type        = map(number)
   default     = {}
   nullable    = false
@@ -288,7 +288,7 @@ variable "step_timeout_seconds" {
   validation {
     condition = alltrue([
       for step, seconds in var.step_timeout_seconds :
-      contains(["build-image", "push-image"], step) &&
+      contains(["build-image", "push-image", "deploy-to-gke"], step) &&
       try(seconds > 0 && floor(seconds) == seconds, false)
     ])
     error_message = "Step timeouts must use known step IDs and positive whole seconds."
