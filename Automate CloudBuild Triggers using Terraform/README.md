@@ -120,3 +120,8 @@ Use `trigger_tags` to organize the trigger itself and `build_tags` to label
 the builds it starts. For builds that write logs to Cloud Storage, set
 `build_log_streaming` to `STREAM_ON` or `STREAM_OFF` to control streaming.
 Set `record_source_sha256 = true` to request SHA-256 source provenance.
+
+Use `step_timeout_seconds` to limit individual stages, for example
+`{ build-image = 600, push-image = 180, deploy-to-gke = 300 }`. Each value
+must fit within `build_timeout_seconds`. Omitted steps use Cloud Build's
+default timeout behavior. Omit `deploy-to-gke` for image-only builds.

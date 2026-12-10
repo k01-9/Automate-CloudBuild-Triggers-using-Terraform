@@ -298,3 +298,49 @@ run "trigger_tags_streaming_and_provenance" {
     error_message = "The build should request log streaming and SHA-256 source provenance."
   }
 }
+
+run "per_step_timeouts" {
+  command = plan
+
+  variables {
+    step_timeout_seconds = { build-image = 600, push-image = 180, deploy-to-gke = 300 }
+  }
+
+  assert {
+    condition     = [for step in google_cloudbuild_trigger.github_trigger.build[0].step : step.timeout] == ["600s", "180s", "300s"]
+    error_message = "Each step should receive its configured time limit."
+  }
+}
+
+run "reject_step_timeout_larger_than_build" {
+  command = plan
+
+  variables {
+    build_timeout_seconds = 300
+    step_timeout_seconds  = { build-image = 600 }
+  }
+
+  expect_failures = [google_cloudbuild_trigger.github_trigger]
+}
+
+run "reject_deployment_timeout_for_image_only_build" {
+  command = plan
+
+  variables {
+    deploy_to_gke        = false
+    step_timeout_seconds = { deploy-to-gke = 300 }
+  }
+
+  expect_failures = [google_cloudbuild_trigger.github_trigger]
+}
+
+run "reject_blank_docker_inputs" {
+  command = plan
+
+  variables {
+    dockerfile_path = " "
+    build_context   = ""
+  }
+
+  expect_failures = [var.dockerfile_path, var.build_context]
+}
