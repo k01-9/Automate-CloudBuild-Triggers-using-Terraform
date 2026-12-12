@@ -26,6 +26,11 @@ variable "github_repo_url" {
 variable "cloud_build_trigger_name" {
   description = "Name for the Cloud Build trigger"
   default     = "github-trigger"
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9]([A-Za-z0-9-]{0,62}[A-Za-z0-9])?$", var.cloud_build_trigger_name))
+    error_message = "The trigger name must contain 1–64 letters, digits, or dashes and start and end with a letter or digit."
+  }
 }
 
 variable "dockerfile_path" {
