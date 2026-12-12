@@ -305,3 +305,14 @@ variable "step_timeout_seconds" {
     error_message = "Step timeouts must use known step IDs and positive whole seconds."
   }
 }
+
+variable "tag_pattern" {
+  description = "Optional Git tag regular expression; when set, this replaces branch matching"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.tag_pattern == null ? true : trimspace(var.tag_pattern) != "" && can(regexall(var.tag_pattern, ""))
+    error_message = "tag_pattern must be a nonblank valid regular expression when set."
+  }
+}
