@@ -344,3 +344,41 @@ run "reject_blank_docker_inputs" {
 
   expect_failures = [var.dockerfile_path, var.build_context]
 }
+
+run "release_tag_trigger" {
+  command = plan
+
+  variables {
+    tag_pattern        = "^v[0-9]+"
+    invert_ref_pattern = true
+  }
+
+  assert {
+    condition = (
+      google_cloudbuild_trigger.github_trigger.trigger_template[0].tag_name == "^v[0-9]+" &&
+      google_cloudbuild_trigger.github_trigger.trigger_template[0].invert_regex &&
+      google_cloudbuild_trigger.github_trigger.trigger_template[0].branch_name == null
+    )
+    error_message = "Tag matching should replace the branch filter and honor inversion."
+  }
+}
+
+run "reject_invalid_tag_pattern" {
+  command = plan
+
+  variables {
+    tag_pattern = "["
+  }
+
+  expect_failures = [var.tag_pattern]
+}
+
+run "reject_invalid_trigger_name" {
+  command = plan
+
+  variables {
+    cloud_build_trigger_name = "-staging"
+  }
+
+  expect_failures = [var.cloud_build_trigger_name]
+}

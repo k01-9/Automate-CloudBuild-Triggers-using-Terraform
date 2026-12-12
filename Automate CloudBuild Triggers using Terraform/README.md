@@ -125,3 +125,10 @@ Use `step_timeout_seconds` to limit individual stages, for example
 `{ build-image = 600, push-image = 180, deploy-to-gke = 300 }`. Each value
 must fit within `build_timeout_seconds`. Omitted steps use Cloud Build's
 default timeout behavior. Omit `deploy-to-gke` for image-only builds.
+
+## Trigger builds from Git tags
+
+Set `tag_pattern` to match Git tags instead of branches. For instance,
+`^v[0-9]+[.][0-9]+[.][0-9]+$` matches version tags such as `v1.2.3`.
+Omit the tag pattern to keep branch matching. Set `invert_ref_pattern = true`
+to trigger on names that fall outside the selected pattern.
