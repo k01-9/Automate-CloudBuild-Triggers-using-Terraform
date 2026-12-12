@@ -316,3 +316,10 @@ variable "tag_pattern" {
     error_message = "tag_pattern must be a nonblank valid regular expression when set."
   }
 }
+
+variable "invert_ref_pattern" {
+  description = "Start builds on branch or tag names that do not match the configured pattern"
+  type        = bool
+  default     = false
+  nullable    = false
+}

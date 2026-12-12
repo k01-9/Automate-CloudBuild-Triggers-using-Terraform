@@ -57,10 +57,11 @@ resource "google_cloudbuild_trigger" "github_trigger" {
   tags           = var.trigger_tags
 
   trigger_template {
-    project_id  = var.cloud_build_repository_project_id
-    branch_name = var.tag_pattern == null ? var.branch_pattern : null
-    tag_name    = var.tag_pattern
-    repo_name   = coalesce(var.cloud_build_repository_name, local.github_repo_name)
+    project_id   = var.cloud_build_repository_project_id
+    branch_name  = var.tag_pattern == null ? var.branch_pattern : null
+    tag_name     = var.tag_pattern
+    invert_regex = var.invert_ref_pattern
+    repo_name    = coalesce(var.cloud_build_repository_name, local.github_repo_name)
   }
 
   build {
