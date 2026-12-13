@@ -14,6 +14,14 @@ resource "google_cloudbuild_trigger" "github_trigger" {
 
   lifecycle {
     precondition {
+      condition = (
+        var.build_log_streaming != "STREAM_ON" ||
+        !contains(["CLOUD_LOGGING_ONLY", "NONE"], coalesce(var.build_logging, "LEGACY"))
+      )
+      error_message = "STREAM_ON requires a logging mode that writes to Cloud Storage."
+    }
+
+    precondition {
       condition     = !var.deploy_to_gke || try(trimspace(var.k8s_manifests_directory) != "", false)
       error_message = "Set a nonblank k8s_manifests_directory when deploy_to_gke is enabled."
     }
