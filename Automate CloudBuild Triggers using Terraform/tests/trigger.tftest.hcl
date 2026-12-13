@@ -382,3 +382,40 @@ run "reject_invalid_trigger_name" {
 
   expect_failures = [var.cloud_build_trigger_name]
 }
+
+run "image_labels" {
+  command = plan
+
+  variables {
+    docker_image_labels = { "org.opencontainers.image.title" = "Example $Image" }
+  }
+
+  assert {
+    condition = (
+      contains(google_cloudbuild_trigger.github_trigger.build[0].step[0].args, "--label") &&
+      contains(google_cloudbuild_trigger.github_trigger.build[0].step[0].args, "org.opencontainers.image.title=Example $$Image")
+    )
+    error_message = "The image label should reach Docker with the dollar sign escaped for Cloud Build."
+  }
+}
+
+run "reject_missing_manifest_path" {
+  command = plan
+
+  variables {
+    k8s_manifests_directory = null
+  }
+
+  expect_failures = [google_cloudbuild_trigger.github_trigger]
+}
+
+run "reject_streaming_without_cloud_storage" {
+  command = plan
+
+  variables {
+    build_log_streaming = "STREAM_ON"
+    build_logging       = "CLOUD_LOGGING_ONLY"
+  }
+
+  expect_failures = [google_cloudbuild_trigger.github_trigger]
+}

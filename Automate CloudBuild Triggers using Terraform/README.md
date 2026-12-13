@@ -132,3 +132,9 @@ Set `tag_pattern` to match Git tags instead of branches. For instance,
 `^v[0-9]+[.][0-9]+[.][0-9]+$` matches version tags such as `v1.2.3`.
 Omit the tag pattern to keep branch matching. Set `invert_ref_pattern = true`
 to trigger on names that fall outside the selected pattern.
+
+Use `docker_image_labels` to attach non-secret metadata to the published image,
+for example `{ "org.opencontainers.image.title" = "Example app" }`.
+GKE deployments require a nonblank `k8s_manifests_directory`. Setting
+`build_log_streaming = "STREAM_ON"` requires a logging mode that writes to
+Cloud Storage.
