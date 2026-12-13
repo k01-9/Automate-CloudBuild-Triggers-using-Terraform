@@ -92,6 +92,7 @@ resource "google_cloudbuild_trigger" "github_trigger" {
         var.docker_build_platform == null ? [] : ["--platform", var.docker_build_platform],
         var.docker_build_target == null ? [] : ["--target", var.docker_build_target],
         flatten([for key, value in var.docker_build_args : ["--build-arg", "${key}=${replace(value, "$", "$$")}"]]),
+        flatten([for key, value in var.docker_image_labels : ["--label", "${key}=${replace(value, "$", "$$")}"]]),
         [replace(var.build_context, "$", "$$")],
       )
     }

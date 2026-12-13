@@ -328,3 +328,18 @@ variable "invert_ref_pattern" {
   default     = false
   nullable    = false
 }
+
+variable "docker_image_labels" {
+  description = "Non-secret metadata labels attached to the built Docker image"
+  type        = map(string)
+  default     = {}
+  nullable    = false
+
+  validation {
+    condition = alltrue([
+      for key, value in var.docker_image_labels :
+      can(regex("^[A-Za-z0-9][A-Za-z0-9_.-]*$", key)) && value != null
+    ])
+    error_message = "Docker image labels must use nonblank label keys and non-null values."
+  }
+}
