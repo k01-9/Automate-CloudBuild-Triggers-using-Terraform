@@ -14,6 +14,11 @@ resource "google_cloudbuild_trigger" "github_trigger" {
 
   lifecycle {
     precondition {
+      condition     = !var.deploy_to_gke || try(trimspace(var.k8s_manifests_directory) != "", false)
+      error_message = "Set a nonblank k8s_manifests_directory when deploy_to_gke is enabled."
+    }
+
+    precondition {
       condition     = var.deploy_to_gke || !contains(keys(var.step_timeout_seconds), "deploy-to-gke")
       error_message = "The deploy-to-gke step timeout requires deploy_to_gke to be enabled."
     }
@@ -112,7 +117,7 @@ resource "google_cloudbuild_trigger" "github_trigger" {
         timeout = contains(keys(var.step_timeout_seconds), "deploy-to-gke") ? format("%ds", var.step_timeout_seconds["deploy-to-gke"]) : null
         args = [
           "run",
-          "--filename", replace(var.k8s_manifests_directory, "$", "$$"),
+          "--filename", replace(coalesce(var.k8s_manifests_directory, "."), "$", "$$"),
           "--image", local.image,
           "--cluster", try(trimspace(var.gke_cluster_name), ""),
           "--location", coalesce(var.gke_cluster_location, var.region),
