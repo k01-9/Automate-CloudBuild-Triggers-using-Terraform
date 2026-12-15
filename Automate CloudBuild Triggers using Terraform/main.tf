@@ -33,7 +33,7 @@ resource "google_cloudbuild_trigger" "github_trigger" {
 
     precondition {
       condition = alltrue([
-        for seconds in values(var.step_timeout_seconds) : seconds <= var.build_timeout_seconds
+        for seconds in values(var.step_timeout_seconds) : try(seconds <= var.build_timeout_seconds, false)
       ])
       error_message = "Each step timeout must be no greater than build_timeout_seconds."
     }
@@ -97,7 +97,7 @@ resource "google_cloudbuild_trigger" "github_trigger" {
     step {
       name    = "gcr.io/cloud-builders/docker"
       id      = "build-image"
-      timeout = contains(keys(var.step_timeout_seconds), "build-image") ? format("%ds", var.step_timeout_seconds["build-image"]) : null
+      timeout = try(format("%ds", var.step_timeout_seconds["build-image"]), null)
       args = concat(
         ["build", "-f", replace(var.dockerfile_path, "$", "$$"), "-t", local.image],
         var.docker_pull_base_images ? ["--pull"] : [],
@@ -113,7 +113,7 @@ resource "google_cloudbuild_trigger" "github_trigger" {
     step {
       name    = "gcr.io/cloud-builders/docker"
       id      = "push-image"
-      timeout = contains(keys(var.step_timeout_seconds), "push-image") ? format("%ds", var.step_timeout_seconds["push-image"]) : null
+      timeout = try(format("%ds", var.step_timeout_seconds["push-image"]), null)
       args    = ["push", local.image]
     }
 
@@ -122,7 +122,7 @@ resource "google_cloudbuild_trigger" "github_trigger" {
       content {
         name    = "gcr.io/cloud-builders/gke-deploy"
         id      = "deploy-to-gke"
-        timeout = contains(keys(var.step_timeout_seconds), "deploy-to-gke") ? format("%ds", var.step_timeout_seconds["deploy-to-gke"]) : null
+        timeout = try(format("%ds", var.step_timeout_seconds["deploy-to-gke"]), null)
         args = [
           "run",
           "--filename", replace(coalesce(var.k8s_manifests_directory, "."), "$", "$$"),
