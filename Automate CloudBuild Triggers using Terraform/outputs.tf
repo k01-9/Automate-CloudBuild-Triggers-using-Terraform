@@ -12,3 +12,8 @@ output "source_repository_name" {
   description = "Connected legacy repository name used by the trigger."
   value       = local.source_repository_name
 }
+
+output "build_image_template" {
+  description = "Image reference published by the build, with the tag computed from the Cloud Build ID at runtime."
+  value       = local.image
+}
