@@ -138,3 +138,8 @@ for example `{ "org.opencontainers.image.title" = "Example app" }`.
 GKE deployments require a nonblank `k8s_manifests_directory`. Setting
 `build_log_streaming = "STREAM_ON"` requires a logging mode that writes to
 Cloud Storage.
+
+The plan also shows `source_repository_name` and `build_image_template`.
+Use the first to confirm which connected repository the trigger listens to.
+The second shows the reference passed to Docker push. Cloud Build substitutes
+the actual build ID for `$BUILD_ID` at runtime.

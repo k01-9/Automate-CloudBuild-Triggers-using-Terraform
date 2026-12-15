@@ -419,3 +419,28 @@ run "reject_streaming_without_cloud_storage" {
 
   expect_failures = [google_cloudbuild_trigger.github_trigger]
 }
+
+run "resolved_source_and_image_outputs" {
+  command = plan
+
+  variables {
+    cloud_build_repository_name = "connected-example-app"
+    image_repository            = "us-central1-docker.pkg.dev/example-project/images/example-app"
+  }
+
+  assert {
+    condition = (
+      output.source_repository_name == "connected-example-app" &&
+      output.source_repository_name == google_cloudbuild_trigger.github_trigger.trigger_template[0].repo_name
+    )
+    error_message = "The output should report the same source repository as the trigger."
+  }
+
+  assert {
+    condition = (
+      output.build_image_template == "us-central1-docker.pkg.dev/example-project/images/example-app:$BUILD_ID" &&
+      output.build_image_template == google_cloudbuild_trigger.github_trigger.build[0].step[1].args[1]
+    )
+    error_message = "The image template should match the reference passed to Docker push."
+  }
+}
