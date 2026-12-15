@@ -1,8 +1,9 @@
 // Adding a repository, create triggers for cloud build, build the image, deploy to GKE cluster.
 locals {
-  image_repository = coalesce(var.image_repository, "gcr.io/${var.project_id}/${local.github_repo_name}")
-  image            = "${local.image_repository}:$BUILD_ID"
-  github_repo_name = trimsuffix(lower(basename(trimsuffix(trimspace(var.github_repo_url), "/"))), ".git")
+  source_repository_name = coalesce(var.cloud_build_repository_name, local.github_repo_name)
+  image_repository       = coalesce(var.image_repository, "gcr.io/${var.project_id}/${local.github_repo_name}")
+  image                  = "${local.image_repository}:$BUILD_ID"
+  github_repo_name       = trimsuffix(lower(basename(trimsuffix(trimspace(var.github_repo_url), "/"))), ".git")
 }
 
 resource "google_cloudbuild_trigger" "github_trigger" {
@@ -74,7 +75,7 @@ resource "google_cloudbuild_trigger" "github_trigger" {
     branch_name  = var.tag_pattern == null ? var.branch_pattern : null
     tag_name     = var.tag_pattern
     invert_regex = var.invert_ref_pattern
-    repo_name    = coalesce(var.cloud_build_repository_name, local.github_repo_name)
+    repo_name    = local.source_repository_name
   }
 
   build {

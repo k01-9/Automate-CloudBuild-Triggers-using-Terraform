@@ -7,3 +7,8 @@ output "deployment_image_repository" {
   description = "Untagged image path used by the build and deployment steps."
   value       = local.image_repository
 }
+
+output "source_repository_name" {
+  description = "Connected legacy repository name used by the trigger."
+  value       = local.source_repository_name
+}
