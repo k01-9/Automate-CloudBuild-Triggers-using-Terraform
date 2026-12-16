@@ -444,3 +444,25 @@ run "resolved_source_and_image_outputs" {
     error_message = "The image template should match the reference passed to Docker push."
   }
 }
+
+run "reject_invalid_project_and_source_inputs" {
+  command = plan
+
+  variables {
+    project_id      = " example-project"
+    github_repo_url = " "
+  }
+
+  expect_failures = [var.project_id, var.github_repo_url]
+}
+
+run "reject_invalid_provider_region_and_cluster_location" {
+  command = plan
+
+  variables {
+    region               = ""
+    gke_cluster_location = "us-central1-a "
+  }
+
+  expect_failures = [var.region, var.gke_cluster_location]
+}
