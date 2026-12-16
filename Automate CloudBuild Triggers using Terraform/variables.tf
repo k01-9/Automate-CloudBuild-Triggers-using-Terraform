@@ -1,5 +1,11 @@
 variable "project_id" {
-  description = "Your GCP Project ID"
+  description = "Google Cloud project ID used by the trigger and provider"
+  type        = string
+
+  validation {
+    condition     = try(trimspace(var.project_id) != "" && trimspace(var.project_id) == var.project_id, false)
+    error_message = "project_id must be nonblank and must not have surrounding whitespace."
+  }
 }
 
 variable "sa_token" {
