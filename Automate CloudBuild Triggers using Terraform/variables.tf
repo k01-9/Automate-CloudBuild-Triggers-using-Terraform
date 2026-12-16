@@ -16,7 +16,13 @@ variable "sa_token" {
 
 variable "region" {
   description = "GCP region where resources will be created"
+  type        = string
   default     = "us-central1"
+
+  validation {
+    condition     = try(trimspace(var.region) != "" && trimspace(var.region) == var.region, false)
+    error_message = "region must be nonblank and must not have surrounding whitespace when supplied."
+  }
 }
 
 variable "gke_cluster_name" {
@@ -98,6 +104,11 @@ variable "gke_cluster_location" {
   description = "Region or zone of the target GKE cluster; defaults to the provider region"
   type        = string
   default     = null
+
+  validation {
+    condition     = var.gke_cluster_location == null ? true : try(trimspace(var.gke_cluster_location) != "" && trimspace(var.gke_cluster_location) == var.gke_cluster_location, false)
+    error_message = "gke_cluster_location must be nonblank and must not have surrounding whitespace when supplied."
+  }
 }
 
 variable "included_files" {
