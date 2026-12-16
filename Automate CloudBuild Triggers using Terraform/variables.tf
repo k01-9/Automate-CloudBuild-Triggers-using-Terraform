@@ -33,6 +33,12 @@ variable "gke_cluster_name" {
 
 variable "github_repo_url" {
   description = "URL of your GitHub repository"
+  type        = string
+
+  validation {
+    condition     = try(trimspace(var.github_repo_url) != "", false)
+    error_message = "github_repo_url must be a nonblank string."
+  }
 }
 
 variable "cloud_build_trigger_name" {
