@@ -366,3 +366,14 @@ variable "docker_image_labels" {
     error_message = "Docker image labels must use nonblank label keys and non-null values."
   }
 }
+
+variable "build_worker_pool" {
+  description = "Resource name of an existing regional Cloud Build private worker pool"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.build_worker_pool == null ? true : can(regex("^projects/[^/[:space:]]+/locations/[a-z0-9-]+/workerPools/[^/[:space:]]+$", var.build_worker_pool))
+    error_message = "Use projects/PROJECT/locations/REGION/workerPools/POOL for build_worker_pool."
+  }
+}
