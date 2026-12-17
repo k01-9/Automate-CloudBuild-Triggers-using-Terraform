@@ -17,6 +17,15 @@ resource "google_cloudbuild_trigger" "github_trigger" {
   lifecycle {
     precondition {
       condition = (
+        var.build_worker_pool == null ||
+        var.trigger_location == "global" ||
+        try(split("/", var.build_worker_pool)[3] == var.trigger_location, false)
+      )
+      error_message = "A regional trigger must use a private worker pool in the same region."
+    }
+
+    precondition {
+      condition = (
         var.build_log_streaming != "STREAM_ON" ||
         !contains(["CLOUD_LOGGING_ONLY", "NONE"], coalesce(var.build_logging, "LEGACY"))
       )
