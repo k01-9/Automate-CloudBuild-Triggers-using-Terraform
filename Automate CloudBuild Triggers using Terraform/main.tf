@@ -9,6 +9,7 @@ locals {
 resource "google_cloudbuild_trigger" "github_trigger" {
   name            = var.cloud_build_trigger_name
   project         = var.project_id
+  location        = var.trigger_location
   disabled        = var.trigger_disabled
   description     = var.trigger_description
   service_account = var.build_service_account

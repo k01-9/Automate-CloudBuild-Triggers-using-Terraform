@@ -377,3 +377,14 @@ variable "build_worker_pool" {
     error_message = "Use projects/PROJECT/locations/REGION/workerPools/POOL for build_worker_pool."
   }
 }
+
+variable "trigger_location" {
+  description = "Cloud Build trigger location; defaults to global for existing configurations"
+  type        = string
+  default     = "global"
+
+  validation {
+    condition     = can(regex("^(global|[a-z]+(-[a-z]+)+[0-9]+)$", var.trigger_location))
+    error_message = "trigger_location must be global or a Cloud Build region such as us-central1."
+  }
+}
