@@ -143,3 +143,12 @@ The plan also shows `source_repository_name` and `build_image_template`.
 Use the first to confirm which connected repository the trigger listens to.
 The second shows the reference passed to Docker push. Cloud Build substitutes
 the actual build ID for `$BUILD_ID` at runtime.
+
+## Run builds in a private worker pool
+
+Set `build_worker_pool` to an existing pool's resource name, for example
+`projects/build-infra/locations/us-central1/workerPools/private-builds`.
+The build needs permission to use the pool. If you set a regional
+`trigger_location`, use the same region as the pool. The default trigger
+location is `global`. Confirm that your source integration supports the
+trigger location before applying.

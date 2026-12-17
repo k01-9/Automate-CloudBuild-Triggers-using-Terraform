@@ -466,3 +466,31 @@ run "reject_invalid_provider_region_and_cluster_location" {
 
   expect_failures = [var.region, var.gke_cluster_location]
 }
+
+run "regional_private_pool" {
+  command = plan
+
+  variables {
+    trigger_location  = "us-central1"
+    build_worker_pool = "projects/build-infra/locations/us-central1/workerPools/private-builds"
+  }
+
+  assert {
+    condition = (
+      google_cloudbuild_trigger.github_trigger.location == "us-central1" &&
+      google_cloudbuild_trigger.github_trigger.build[0].options[0].worker_pool == var.build_worker_pool
+    )
+    error_message = "The trigger and worker pool should both use the requested region."
+  }
+}
+
+run "reject_mismatched_private_pool_region" {
+  command = plan
+
+  variables {
+    trigger_location  = "us-central1"
+    build_worker_pool = "projects/build-infra/locations/us-east1/workerPools/private-builds"
+  }
+
+  expect_failures = [google_cloudbuild_trigger.github_trigger]
+}
