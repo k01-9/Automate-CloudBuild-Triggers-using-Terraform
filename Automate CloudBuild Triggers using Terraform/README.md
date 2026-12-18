@@ -161,3 +161,18 @@ For private pools, configure machine type and disk size on the pool. Leave
 gcloud builds triggers describe "$(terraform output -raw trigger_id)" \
   --region="$(terraform output -raw trigger_location)"
 ```
+
+## Use a second-generation repository
+
+Set `connected_repository` to the resource name of a repository already
+linked to Cloud Build. Set `trigger_location` to the same region.
+
+```hcl
+trigger_location     = "us-central1"
+connected_repository = "projects/example-project/locations/us-central1/connections/github/repositories/example-app"
+```
+
+The trigger uses the existing branch or tag filter for push events. Keep
+`github_repo_url` set to your repository URL so Terraform can derive the
+default image name. The plan reports the connected resource in the
+`connected_repository` output.

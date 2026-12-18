@@ -517,3 +517,41 @@ run "reject_private_pool_disk_override" {
 
   expect_failures = [google_cloudbuild_trigger.github_trigger]
 }
+
+run "second_generation_tag_trigger" {
+  command = plan
+
+  variables {
+    trigger_location     = "us-central1"
+    connected_repository = "projects/example-project/locations/us-central1/connections/github/repositories/example-app"
+    tag_pattern          = "^v[0-9]+"
+    invert_ref_pattern   = true
+  }
+
+  assert {
+    condition = (
+      length(google_cloudbuild_trigger.github_trigger.trigger_template) == 0 &&
+      google_cloudbuild_trigger.github_trigger.repository_event_config[0].repository == var.connected_repository &&
+      google_cloudbuild_trigger.github_trigger.repository_event_config[0].push[0].tag == var.tag_pattern &&
+      google_cloudbuild_trigger.github_trigger.repository_event_config[0].push[0].branch == null &&
+      google_cloudbuild_trigger.github_trigger.repository_event_config[0].push[0].invert_regex
+    )
+    error_message = "The connected repository should use only the requested tag push filter."
+  }
+
+  assert {
+    condition     = output.connected_repository == var.connected_repository && output.source_repository_name == null
+    error_message = "The output should identify the active repository connection."
+  }
+}
+
+run "reject_mismatched_connected_repository_region" {
+  command = plan
+
+  variables {
+    trigger_location     = "us-east1"
+    connected_repository = "projects/example-project/locations/us-central1/connections/github/repositories/example-app"
+  }
+
+  expect_failures = [google_cloudbuild_trigger.github_trigger]
+}
