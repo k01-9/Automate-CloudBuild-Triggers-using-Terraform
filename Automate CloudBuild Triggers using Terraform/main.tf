@@ -16,6 +16,11 @@ resource "google_cloudbuild_trigger" "github_trigger" {
 
   lifecycle {
     precondition {
+      condition     = var.build_worker_pool == null || var.build_machine_type == null
+      error_message = "Configure the machine type on the private worker pool instead of setting build_machine_type."
+    }
+
+    precondition {
       condition = (
         var.build_worker_pool == null ||
         var.trigger_location == "global" ||
