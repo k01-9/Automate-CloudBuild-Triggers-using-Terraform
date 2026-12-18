@@ -9,8 +9,8 @@ output "deployment_image_repository" {
 }
 
 output "source_repository_name" {
-  description = "Connected legacy repository name used by the trigger."
-  value       = local.source_repository_name
+  description = "Legacy repository name used by the trigger, when configured."
+  value       = var.connected_repository == null ? local.source_repository_name : null
 }
 
 output "build_image_template" {
@@ -21,4 +21,9 @@ output "build_image_template" {
 output "trigger_location" {
   description = "Location of the trigger for Cloud Build CLI lookups."
   value       = google_cloudbuild_trigger.github_trigger.location
+}
+
+output "connected_repository" {
+  description = "Second-generation Cloud Build repository resource used by the trigger, when configured."
+  value       = var.connected_repository
 }
