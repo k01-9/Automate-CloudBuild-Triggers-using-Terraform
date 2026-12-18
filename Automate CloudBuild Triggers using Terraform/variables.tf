@@ -388,3 +388,14 @@ variable "trigger_location" {
     error_message = "trigger_location must be global or a Cloud Build region such as us-central1."
   }
 }
+
+variable "connected_repository" {
+  description = "Resource name of an existing Cloud Build second-generation repository connection"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.connected_repository == null ? true : can(regex("^projects/[^/[:space:]]+/locations/[a-z0-9-]+/connections/[^/[:space:]]+/repositories/[^/[:space:]]+$", var.connected_repository))
+    error_message = "Use projects/PROJECT/locations/REGION/connections/CONNECTION/repositories/REPOSITORY for connected_repository."
+  }
+}

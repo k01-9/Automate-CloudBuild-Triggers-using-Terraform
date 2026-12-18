@@ -90,12 +90,28 @@ resource "google_cloudbuild_trigger" "github_trigger" {
   ignored_files  = var.ignored_files
   tags           = var.trigger_tags
 
-  trigger_template {
-    project_id   = var.cloud_build_repository_project_id
-    branch_name  = var.tag_pattern == null ? var.branch_pattern : null
-    tag_name     = var.tag_pattern
-    invert_regex = var.invert_ref_pattern
-    repo_name    = local.source_repository_name
+  dynamic "trigger_template" {
+    for_each = var.connected_repository == null ? [1] : []
+    content {
+      project_id   = var.cloud_build_repository_project_id
+      branch_name  = var.tag_pattern == null ? var.branch_pattern : null
+      tag_name     = var.tag_pattern
+      invert_regex = var.invert_ref_pattern
+      repo_name    = local.source_repository_name
+    }
+  }
+
+  dynamic "repository_event_config" {
+    for_each = var.connected_repository == null ? [] : [var.connected_repository]
+    content {
+      repository = repository_event_config.value
+
+      push {
+        branch       = var.tag_pattern == null ? var.branch_pattern : null
+        tag          = var.tag_pattern
+        invert_regex = var.invert_ref_pattern
+      }
+    }
   }
 
   build {
