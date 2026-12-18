@@ -17,3 +17,8 @@ output "build_image_template" {
   description = "Image reference published by the build, with the tag computed from the Cloud Build ID at runtime."
   value       = local.image
 }
+
+output "trigger_location" {
+  description = "Location of the trigger for Cloud Build CLI lookups."
+  value       = google_cloudbuild_trigger.github_trigger.location
+}
