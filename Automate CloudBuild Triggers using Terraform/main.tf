@@ -16,6 +16,11 @@ resource "google_cloudbuild_trigger" "github_trigger" {
 
   lifecycle {
     precondition {
+      condition     = var.build_worker_pool == null || var.build_disk_size_gb == null
+      error_message = "Configure the disk size on the private worker pool instead of setting build_disk_size_gb."
+    }
+
+    precondition {
       condition     = var.build_worker_pool == null || var.build_machine_type == null
       error_message = "Configure the machine type on the private worker pool instead of setting build_machine_type."
     }
