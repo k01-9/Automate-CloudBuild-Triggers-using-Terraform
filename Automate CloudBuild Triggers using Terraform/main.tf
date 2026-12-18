@@ -16,6 +16,14 @@ resource "google_cloudbuild_trigger" "github_trigger" {
 
   lifecycle {
     precondition {
+      condition = (
+        var.connected_repository == null ||
+        try(var.trigger_location != "global" && split("/", var.connected_repository)[3] == var.trigger_location, false)
+      )
+      error_message = "Set trigger_location to the region of the second-generation connected repository."
+    }
+
+    precondition {
       condition     = var.build_worker_pool == null || var.build_disk_size_gb == null
       error_message = "Configure the disk size on the private worker pool instead of setting build_disk_size_gb."
     }
