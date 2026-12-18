@@ -152,3 +152,12 @@ The build needs permission to use the pool. If you set a regional
 `trigger_location`, use the same region as the pool. The default trigger
 location is `global`. Confirm that your source integration supports the
 trigger location before applying.
+
+For private pools, configure machine type and disk size on the pool. Leave
+`build_machine_type` and `build_disk_size_gb` unset in the trigger. Use the
+`trigger_location` output with `trigger_id` when looking up a trigger:
+
+```sh
+gcloud builds triggers describe "$(terraform output -raw trigger_id)" \
+  --region="$(terraform output -raw trigger_location)"
+```
