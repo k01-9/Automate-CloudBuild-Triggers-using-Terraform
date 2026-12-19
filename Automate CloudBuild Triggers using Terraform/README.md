@@ -186,3 +186,12 @@ The trigger uses the existing branch or tag filter for push events. Keep
 `github_repo_url` set to your repository URL so Terraform can derive the
 default image name. The plan reports the connected resource in the
 `connected_repository` output.
+
+## Troubleshoot a push that does not start a build
+
+Check the trigger in its configured project and region. Confirm it is enabled
+and references the repository that received the push. Then check whether the
+push updated a branch or a tag, whether the selected pattern matches that ref,
+and whether `invert_ref_pattern` reverses the result. For branch pushes, check
+changed paths against `included_files` and `ignored_files`. If manual approval
+is enabled, look for a pending build in Cloud Build before retrying the push.
