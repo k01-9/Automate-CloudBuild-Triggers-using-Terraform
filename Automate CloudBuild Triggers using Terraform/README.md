@@ -177,6 +177,11 @@ trigger_location     = "us-central1"
 connected_repository = "projects/example-project/locations/us-central1/connections/github/repositories/example-app"
 ```
 
+When migrating an existing trigger, review whether Terraform plans to replace
+it. If you must avoid an interruption, create a second trigger under a distinct
+name with `trigger_disabled = true`, validate its settings, and then switch
+which trigger is enabled. Keeping only one enabled avoids duplicate builds.
+
 The trigger uses the existing branch or tag filter for push events. Keep
 `github_repo_url` set to your repository URL so Terraform can derive the
 default image name. The plan reports the connected resource in the
