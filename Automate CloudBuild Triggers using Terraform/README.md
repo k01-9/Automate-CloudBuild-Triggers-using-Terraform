@@ -46,6 +46,11 @@ Markdown-only changes do not start a build.
 After applying, run `terraform output trigger_id` to look up the trigger and
 `terraform output deployment_image_repository` to check the configured image path.
 
+The trigger is created in `project_id` and `trigger_location`. The provider's
+`region` and the GKE cluster's location are separate settings. When looking up
+a trigger in a project other than your active gcloud project, pass
+`--project=PROJECT_ID` along with `--region`.
+
 ## Test the trigger configuration
 
 With Terraform 1.7 or later, run `terraform test` after `terraform init`.
