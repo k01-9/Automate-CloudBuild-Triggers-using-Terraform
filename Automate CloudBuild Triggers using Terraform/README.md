@@ -182,9 +182,9 @@ it. If you must avoid an interruption, create a second trigger under a distinct
 name with `trigger_disabled = true`, validate its settings, and then switch
 which trigger is enabled. Keeping only one enabled avoids duplicate builds.
 
-The trigger uses the existing branch or tag filter for push events. Keep
-`github_repo_url` set to your repository URL so Terraform can derive the
-default image name. The plan reports the connected resource in the
+The trigger uses the existing branch or tag filter for push events. If you
+omit `github_repo_url`, Terraform derives the default image name from the
+connected repository resource name. The plan reports the connected resource in the
 `connected_repository` output.
 
 ## Troubleshoot a push that does not start a build
@@ -195,3 +195,10 @@ push updated a branch or a tag, whether the selected pattern matches that ref,
 and whether `invert_ref_pattern` reverses the result. For branch pushes, check
 changed paths against `included_files` and `ignored_files`. If manual approval
 is enabled, look for a pending build in Cloud Build before retrying the push.
+
+Set `image_tag_source = "$COMMIT_SHA"` to tag each image by source revision.
+Rebuilding the same revision reuses its tag, which requires a registry that
+permits overwriting tags. The default `$BUILD_ID` gives each build its own tag.
+
+Use `trigger_project_id` together with `trigger_location` and `trigger_id`
+to look up the trigger independently of the active gcloud configuration.

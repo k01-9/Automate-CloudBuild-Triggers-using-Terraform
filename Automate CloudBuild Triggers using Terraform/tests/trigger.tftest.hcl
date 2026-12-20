@@ -555,3 +555,33 @@ run "reject_mismatched_connected_repository_region" {
 
   expect_failures = [google_cloudbuild_trigger.github_trigger]
 }
+
+run "connected_repository_without_url" {
+  command = plan
+
+  variables {
+    github_repo_url      = null
+    trigger_location     = "us-central1"
+    connected_repository = "projects/example-project/locations/us-central1/connections/github/repositories/connected-app"
+    image_tag_source     = "$COMMIT_SHA"
+  }
+
+  assert {
+    condition = (
+      output.build_image_template == "gcr.io/example-project/connected-app:$COMMIT_SHA" &&
+      output.trigger_project_id == "example-project" &&
+      google_cloudbuild_trigger.github_trigger.build[0].step[1].args[1] == output.build_image_template
+    )
+    error_message = "The trigger should publish the revision-tagged image and report its project."
+  }
+}
+
+run "legacy_trigger_requires_repository_url" {
+  command = plan
+
+  variables {
+    github_repo_url = null
+  }
+
+  expect_failures = [google_cloudbuild_trigger.github_trigger]
+}
