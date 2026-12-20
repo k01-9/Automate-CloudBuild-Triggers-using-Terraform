@@ -3,7 +3,7 @@ locals {
   source_repository_name = coalesce(var.cloud_build_repository_name, local.github_repo_name)
   image_repository       = coalesce(var.image_repository, "gcr.io/${var.project_id}/${local.github_repo_name}")
   image                  = "${local.image_repository}:$BUILD_ID"
-  github_repo_name       = trimsuffix(lower(basename(trimsuffix(trimspace(var.github_repo_url), "/"))), ".git")
+  github_repo_name       = var.github_repo_url == null ? lower(basename(coalesce(var.connected_repository, "repository"))) : trimsuffix(lower(basename(trimsuffix(trimspace(var.github_repo_url), "/"))), ".git")
 }
 
 resource "google_cloudbuild_trigger" "github_trigger" {
@@ -15,6 +15,11 @@ resource "google_cloudbuild_trigger" "github_trigger" {
   service_account = var.build_service_account
 
   lifecycle {
+    precondition {
+      condition     = var.github_repo_url != null || var.connected_repository != null
+      error_message = "Set github_repo_url for legacy triggers or supply connected_repository."
+    }
+
     precondition {
       condition = (
         var.connected_repository == null ||

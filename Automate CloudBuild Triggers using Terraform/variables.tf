@@ -32,11 +32,12 @@ variable "gke_cluster_name" {
 }
 
 variable "github_repo_url" {
-  description = "URL of your GitHub repository"
+  description = "GitHub repository URL, required for legacy triggers and optional for a connected repository"
   type        = string
+  default     = null
 
   validation {
-    condition     = try(trimspace(var.github_repo_url) != "", false)
+    condition     = var.github_repo_url == null ? true : trimspace(var.github_repo_url) != ""
     error_message = "github_repo_url must be a nonblank string."
   }
 }
