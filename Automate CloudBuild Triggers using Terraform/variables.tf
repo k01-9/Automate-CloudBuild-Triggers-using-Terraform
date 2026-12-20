@@ -400,3 +400,14 @@ variable "connected_repository" {
     error_message = "Use projects/PROJECT/locations/REGION/connections/CONNECTION/repositories/REPOSITORY for connected_repository."
   }
 }
+
+variable "image_tag_source" {
+  description = "Cloud Build substitution used to tag pushed images"
+  type        = string
+  default     = "$BUILD_ID"
+
+  validation {
+    condition     = contains(["$BUILD_ID", "$COMMIT_SHA"], coalesce(var.image_tag_source, "invalid"))
+    error_message = "image_tag_source must be $BUILD_ID or $COMMIT_SHA."
+  }
+}
