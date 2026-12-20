@@ -27,3 +27,8 @@ output "connected_repository" {
   description = "Second-generation Cloud Build repository resource used by the trigger, when configured."
   value       = var.connected_repository
 }
+
+output "trigger_project_id" {
+  description = "Google Cloud project containing the Cloud Build trigger."
+  value       = google_cloudbuild_trigger.github_trigger.project
+}
