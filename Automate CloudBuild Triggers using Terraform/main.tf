@@ -16,6 +16,13 @@ resource "google_cloudbuild_trigger" "github_trigger" {
 
   lifecycle {
     precondition {
+      condition = var.image_repository != null || can(
+        regex("^[a-z0-9]+(([._]|__|-+)[a-z0-9]+)*$", local.github_repo_name)
+      )
+      error_message = "The source name cannot be used as an image name. Set image_repository to an explicit registry path."
+    }
+
+    precondition {
       condition     = var.github_repo_url != null || var.connected_repository != null
       error_message = "Set github_repo_url for legacy triggers or supply connected_repository."
     }
