@@ -187,6 +187,18 @@ omit `github_repo_url`, Terraform derives the default image name from the
 connected repository resource name. The plan reports the connected resource in the
 `connected_repository` output.
 
+### Preview an image-only trigger
+
+Copy `connected-image.auto.tfvars.example` to `connected-image.auto.tfvars`.
+Use this example on its own or combine the desired settings into one override
+file. Replace the sample project, connected repository, and Artifact Registry
+path, then review `terraform plan`. The example starts with the trigger
+disabled and skips GKE deployment.
+
+If Terraform cannot derive a valid image name from the repository, set
+`image_repository` to the full untagged registry path. The build and push
+steps both use that path.
+
 ## Troubleshoot a push that does not start a build
 
 Check the trigger in its configured project and region. Confirm it is enabled
