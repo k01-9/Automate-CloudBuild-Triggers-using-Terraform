@@ -1,0 +1,9 @@
+# Copy to connected-image.auto.tfvars and replace the example resource names.
+project_id               = "example-project"
+trigger_location         = "us-central1"
+connected_repository     = "projects/example-project/locations/us-central1/connections/github/repositories/example-app"
+github_repo_url          = null
+cloud_build_trigger_name = "example-app-image"
+image_repository         = "us-central1-docker.pkg.dev/example-project/images/example-app"
+deploy_to_gke            = false
+trigger_disabled         = true
