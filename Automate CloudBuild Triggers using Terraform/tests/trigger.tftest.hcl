@@ -585,3 +585,27 @@ run "legacy_trigger_requires_repository_url" {
 
   expect_failures = [google_cloudbuild_trigger.github_trigger]
 }
+
+run "reject_invalid_derived_image_name" {
+  command = plan
+
+  variables {
+    github_repo_url = "https://github.com/example/.example.git"
+  }
+
+  expect_failures = [google_cloudbuild_trigger.github_trigger]
+}
+
+run "explicit_registry_path_overrides_invalid_derived_name" {
+  command = plan
+
+  variables {
+    github_repo_url  = "https://github.com/example/.example.git"
+    image_repository = "us-central1-docker.pkg.dev/example-project/images/example-app"
+  }
+
+  assert {
+    condition     = output.build_image_template == "us-central1-docker.pkg.dev/example-project/images/example-app:$BUILD_ID"
+    error_message = "The explicit registry path should override the derived image name."
+  }
+}
