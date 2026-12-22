@@ -214,3 +214,18 @@ permits overwriting tags. The default `$BUILD_ID` gives each build its own tag.
 
 Use `trigger_project_id` together with `trigger_location` and `trigger_id`
 to look up the trigger independently of the active gcloud configuration.
+
+## Configure a legacy trigger by repository name
+
+You can use the connected name directly when a legacy source is already
+registered in Cloud Build. Set `github_repo_url = null` if you use the tracked
+sample variables as a starting point.
+
+```hcl
+cloud_build_repository_name = "connected-app"
+github_repo_url             = null
+```
+
+Enter the connected name exactly as Cloud Build shows it. With no URL,
+Terraform derives the default image name from the connected name in lowercase.
+Set `image_repository` explicitly if you need a different registry path.
