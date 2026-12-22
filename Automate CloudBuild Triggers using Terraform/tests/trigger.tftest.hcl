@@ -576,7 +576,7 @@ run "connected_repository_without_url" {
   }
 }
 
-run "legacy_trigger_requires_repository_url" {
+run "trigger_requires_a_source_repository" {
   command = plan
 
   variables {
@@ -608,4 +608,32 @@ run "explicit_registry_path_overrides_invalid_derived_name" {
     condition     = output.build_image_template == "us-central1-docker.pkg.dev/example-project/images/example-app:$BUILD_ID"
     error_message = "The explicit registry path should override the derived image name."
   }
+}
+
+run "legacy_trigger_with_explicit_name" {
+  command = plan
+
+  variables {
+    github_repo_url             = null
+    cloud_build_repository_name = "Connected-App"
+  }
+
+  assert {
+    condition = (
+      google_cloudbuild_trigger.github_trigger.trigger_template[0].repo_name == "Connected-App" &&
+      output.source_repository_name == "Connected-App" &&
+      output.build_image_template == "gcr.io/example-project/connected-app:$BUILD_ID"
+    )
+    error_message = "The source should retain its exact name while the image name uses lowercase."
+  }
+}
+
+run "reject_whitespace_padded_legacy_name" {
+  command = plan
+
+  variables {
+    cloud_build_repository_name = " connected-app "
+  }
+
+  expect_failures = [var.cloud_build_repository_name]
 }
