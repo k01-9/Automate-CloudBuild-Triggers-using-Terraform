@@ -32,7 +32,7 @@ variable "gke_cluster_name" {
 }
 
 variable "github_repo_url" {
-  description = "GitHub repository URL, required for legacy triggers and optional for a connected repository"
+  description = "GitHub repository URL used for name derivation when supplied"
   type        = string
   default     = null
 
@@ -83,6 +83,11 @@ variable "cloud_build_repository_name" {
   description = "Name of the repository already connected to Cloud Build (defaults to the GitHub repository slug)"
   type        = string
   default     = null
+
+  validation {
+    condition     = var.cloud_build_repository_name == null ? true : trimspace(var.cloud_build_repository_name) != "" && trimspace(var.cloud_build_repository_name) == var.cloud_build_repository_name
+    error_message = "cloud_build_repository_name must be nonblank and must not have surrounding whitespace when supplied."
+  }
 }
 
 variable "branch_pattern" {
