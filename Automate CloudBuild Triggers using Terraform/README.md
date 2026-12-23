@@ -39,9 +39,19 @@ set to the provider region. For example, use `us-central1-a` and `us-central1`
 respectively.
 
 Set `included_files` and `ignored_files` to restrict builds in a monorepo.
-With `included_files = ["app/**", "kubernetes/**"]` and
-`ignored_files = ["**/*.md"]`, changes outside those directories and
-Markdown-only changes do not start a build.
+Write globs relative to the source repository root, without a leading slash.
+An empty include list allows changes anywhere in the repository, subject to
+the ignore list. Cloud Build removes ignored paths before checking whether any
+remaining changed file matches an include pattern.
+
+For example, these filters start builds for changes under `app/`, changes under
+`kubernetes/`, and edits to the root Dockerfile. Markdown-only changes are
+excluded, including when the files are under `app/`.
+
+```hcl
+included_files = ["app/**", "kubernetes/**", "Dockerfile"]
+ignored_files  = ["**/*.md"]
+```
 
 After applying, run `terraform output trigger_id` to look up the trigger and
 `terraform output deployment_image_repository` to check the configured image path.
