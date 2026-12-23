@@ -142,6 +142,15 @@ variable "ignored_files" {
   description = "Repository-relative path globs excluded from trigger matching"
   type        = list(string)
   default     = []
+  nullable    = false
+
+  validation {
+    condition = alltrue([
+      for pattern in var.ignored_files :
+      try(trimspace(pattern) != "" && !startswith(pattern, "/"), false)
+    ])
+    error_message = "ignored_files must contain nonblank repository-relative globs."
+  }
 }
 
 variable "trigger_disabled" {
