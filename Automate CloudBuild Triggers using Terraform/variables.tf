@@ -127,6 +127,15 @@ variable "included_files" {
   description = "Repository-relative path globs that can start a build; empty allows all paths"
   type        = list(string)
   default     = []
+  nullable    = false
+
+  validation {
+    condition = alltrue([
+      for pattern in var.included_files :
+      try(trimspace(pattern) != "" && !startswith(pattern, "/"), false)
+    ])
+    error_message = "included_files must contain nonblank repository-relative globs."
+  }
 }
 
 variable "ignored_files" {
