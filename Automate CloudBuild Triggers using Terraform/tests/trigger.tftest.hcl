@@ -637,3 +637,31 @@ run "reject_whitespace_padded_legacy_name" {
 
   expect_failures = [var.cloud_build_repository_name]
 }
+
+run "source_path_filters" {
+  command = plan
+
+  variables {
+    included_files = ["app/**", "Dockerfile"]
+    ignored_files  = ["**/*.md"]
+  }
+
+  assert {
+    condition = (
+      toset(google_cloudbuild_trigger.github_trigger.included_files) == toset(var.included_files) &&
+      toset(google_cloudbuild_trigger.github_trigger.ignored_files) == toset(var.ignored_files)
+    )
+    error_message = "The trigger should use both lists of repository-relative path filters."
+  }
+}
+
+run "reject_invalid_source_path_filters" {
+  command = plan
+
+  variables {
+    included_files = ["/app/**"]
+    ignored_files  = [" ", null]
+  }
+
+  expect_failures = [var.included_files, var.ignored_files]
+}
