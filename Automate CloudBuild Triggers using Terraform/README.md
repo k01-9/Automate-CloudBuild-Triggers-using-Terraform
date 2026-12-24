@@ -169,12 +169,12 @@ location is `global`. Confirm that your source integration supports the
 trigger location before applying.
 
 For private pools, configure machine type and disk size on the pool. Leave
-`build_machine_type` and `build_disk_size_gb` unset in the trigger. Use the
-`trigger_location` output with `trigger_id` when looking up a trigger:
+`build_machine_type` and `build_disk_size_gb` unset in the trigger. Use the trigger ID, location, and project outputs to look up the deployed trigger.
 
 ```sh
 gcloud builds triggers describe "$(terraform output -raw trigger_id)" \
-  --region="$(terraform output -raw trigger_location)"
+  --region="$(terraform output -raw trigger_location)" \
+  --project="$(terraform output -raw trigger_project_id)"
 ```
 
 ## Use a second-generation repository
