@@ -5,11 +5,11 @@ The trigger builds an image from your repository, pushes it with the Cloud Build
 ## Prerequisites
 
 - Terraform 1.3 or newer.
-- A Google Cloud project with Cloud Build, Artifact Registry, and GKE APIs enabled.
+- A Google Cloud project with Cloud Build and Artifact Registry APIs enabled. Enable the GKE API for deployment builds.
 - A source repository connected to Cloud Build. For a legacy connection, set `cloud_build_repository_name` if the connected name differs from the GitHub slug. For a second-generation connection, set `connected_repository` and use the connection's region for `trigger_location`.
-- An existing GKE cluster. Set `region` to the cluster's location.
-- An Artifact Registry repository configured to serve the project's `gcr.io` image path. The Cloud Build execution service account needs permission to write images and deploy to the target cluster.
-- Kubernetes manifests with an image reference matching the image repository, so `gke-deploy` can substitute the build's image.
+- For deployment builds, an existing GKE cluster. Set `gke_cluster_location` to its region or zone when it differs from the provider's `region`.
+- An Artifact Registry repository writable by the Cloud Build service account. Configure `image_repository` for a dedicated registry path, or provision the repository that serves the default `gcr.io` path. For deployment builds, the service account also needs access to the target cluster.
+- For deployment builds, Kubernetes manifests with an image reference matching the image repository, so `gke-deploy` can substitute the build's image.
 
 ## Configure and preview
 
