@@ -155,9 +155,10 @@ GKE deployments require a nonblank `k8s_manifests_directory`. Setting
 Cloud Storage.
 
 The plan also shows `source_repository_name` and `build_image_template`.
-Use the first to confirm which connected repository the trigger listens to.
-The second shows the reference passed to Docker push. Cloud Build substitutes
-the actual build ID for `$BUILD_ID` at runtime.
+Use `source_repository_name` for a legacy source and `connected_repository`
+for a second-generation source. `deployment_image_repository` is the untagged
+registry path. `build_image_template` adds the configured tag expression,
+which Cloud Build resolves from the build ID or source commit SHA at runtime.
 
 ## Run builds in a private worker pool
 
