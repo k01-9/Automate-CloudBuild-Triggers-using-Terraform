@@ -218,6 +218,14 @@ and whether `invert_ref_pattern` reverses the result. For branch pushes, check
 changed paths against `included_files` and `ignored_files`. If manual approval
 is enabled, look for a pending build in Cloud Build before retrying the push.
 
+If a build appears in history, open its status and logs before changing the
+trigger filters. A build that expired before execution points to
+`build_queue_ttl_seconds` and worker availability. For a failed build, check
+which stage failed: `build-image`, `push-image`, or `deploy-to-gke`. A push
+failure calls for checking the registry path and service account permissions.
+A rollout failure calls for checking the cluster location and the image path
+in the manifests.
+
 Set `image_tag_source = "$COMMIT_SHA"` to tag each image by source revision.
 Rebuilding the same revision reuses its tag, which requires a registry that
 permits overwriting tags. The default `$BUILD_ID` gives each build its own tag.
