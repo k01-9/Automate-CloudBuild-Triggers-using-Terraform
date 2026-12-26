@@ -665,3 +665,26 @@ run "reject_invalid_source_path_filters" {
 
   expect_failures = [var.included_files, var.ignored_files]
 }
+
+run "reject_malformed_registry_path" {
+  command = plan
+
+  variables {
+    image_repository = "us-central1-docker.pkg.dev/example-project/../example-app"
+  }
+
+  expect_failures = [var.image_repository]
+}
+
+run "accept_docker_path_separators" {
+  command = plan
+
+  variables {
+    image_repository = "us-central1-docker.pkg.dev/example-project/images/example__app--worker"
+  }
+
+  assert {
+    condition     = output.deployment_image_repository == var.image_repository
+    error_message = "Valid Docker repository separators should be preserved."
+  }
+}
