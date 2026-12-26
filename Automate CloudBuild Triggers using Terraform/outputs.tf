@@ -14,7 +14,7 @@ output "source_repository_name" {
 }
 
 output "build_image_template" {
-  description = "Image reference published by the build, with the tag computed from the Cloud Build ID at runtime."
+  description = "Image reference published by the build, with the configured Cloud Build tag substitution."
   value       = local.image
 }
 
