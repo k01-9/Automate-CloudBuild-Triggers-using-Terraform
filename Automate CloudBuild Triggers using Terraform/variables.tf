@@ -107,7 +107,10 @@ variable "image_repository" {
   default     = null
 
   validation {
-    condition     = var.image_repository == null ? true : can(regex("^[a-z0-9.-]+(/[a-z0-9._-]+)+$", var.image_repository))
+    condition = var.image_repository == null ? true : can(regex(
+      "^[a-z0-9]+(-+[a-z0-9]+)*([.][a-z0-9]+(-+[a-z0-9]+)*)*(/[a-z0-9]+(([._]|__|-+)[a-z0-9]+)*)+$",
+      var.image_repository,
+    ))
     error_message = "image_repository must be an untagged image path such as us-central1-docker.pkg.dev/project/repository/app."
   }
 }
