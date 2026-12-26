@@ -32,7 +32,9 @@ Review the plan before applying it. Creating the trigger enables builds and depl
 
 Use `image_repository` for a dedicated Artifact Registry image path such as
 `us-central1-docker.pkg.dev/my-project/my-repo/my-app`. Match that path in your
-Kubernetes manifests. When omitted, the module uses the project's `gcr.io` path.
+Kubernetes manifests. Supply the registry hostname and lowercase repository
+path without a tag or digest. Configure tags separately with `image_tag_source`.
+When `image_repository` is omitted, the module uses the project's `gcr.io` path.
 
 For a zonal cluster, set `gke_cluster_location` to its zone and keep `region`
 set to the provider region. For example, use `us-central1-a` and `us-central1`
