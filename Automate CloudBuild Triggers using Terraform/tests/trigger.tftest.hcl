@@ -688,3 +688,37 @@ run "accept_docker_path_separators" {
     error_message = "Valid Docker repository separators should be preserved."
   }
 }
+
+
+run "reject_zero_build_timeout" {
+  command = plan
+
+  variables {
+    build_timeout_seconds = 0
+  }
+
+  expect_failures = [var.build_timeout_seconds]
+}
+
+run "reject_fractional_build_timeout" {
+  command = plan
+
+  variables {
+    build_timeout_seconds = 1.5
+  }
+
+  expect_failures = [var.build_timeout_seconds]
+}
+
+run "accept_maximum_build_timeout" {
+  command = plan
+
+  variables {
+    build_timeout_seconds = 86400
+  }
+
+  assert {
+    condition     = google_cloudbuild_trigger.github_trigger.build[0].timeout == "86400s"
+    error_message = "The maximum supported build timeout should be passed to Cloud Build in seconds."
+  }
+}
